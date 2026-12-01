@@ -1,6 +1,6 @@
 {
   "name": "pulse",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Time of every reply (a chip under it) and a status-line ring with context and subscription limits",
   "license": "MIT",
   "types": "./types/index.d.ts",
@@ -17,6 +17,18 @@
         "ru"
       ],
       "default": "auto"
+    },
+    "timezone": {
+      "type": "string",
+      "title": "Time zone",
+      "description": "Time zone for reply times and resets: a name (Europe/Moscow), UTC or an offset (+03:00); empty for the machine's",
+      "default": ""
+    },
+    "statusLine": {
+      "type": "boolean",
+      "title": "Status line",
+      "description": "Draw the status line: model, effort, git branch, commit, ahead/behind, changes and folder (replaces a statusLine command's output)",
+      "default": true
     }
   }
 }

@@ -20,9 +20,15 @@ export type Strings = {
   limits: string
   noLimits: string
   sources: string
+  agents: string
+  agentsLive: (n: number) => string
+  agentsDone: (n: number) => string
+  noAgents: string
+  agentsNote: string
+  badZone: (name: string) => string
   sourcesNote: string
+  unknownPrice: string
   main: string
-  subagent: string
   session: string
   since: (time: string) => string
   atApiPrices: (usd: string) => string
@@ -55,9 +61,15 @@ const en: Strings = {
   limits: 'Subscription limits',
   noLimits: 'no data: not a subscription, or no reply yet',
   sources: 'what uses the limits',
-  sourcesNote: 'this session; shares are an estimate at API prices',
+  sourcesNote: 'this session, at API prices: Claude Code’s own estimate',
+  unknownPrice: '≈ a model with no known price is counted at another’s rates: a rough figure',
+  agents: 'agents',
+  agentsLive: n => `${n} running`,
+  agentsDone: n => `${n} done`,
+  noAgents: 'no agents in this session yet',
+  agentsNote: 'press an agent for its tokens and report; share of the session at API prices',
+  badZone: z => `pulse: unknown time zone "${z}", the machine's is used`,
   main: 'main conversation',
-  subagent: 'subagent',
   session: 'Session',
   since: t => `since ${t}`,
   atApiPrices: usd => `$${usd} at API prices`,
@@ -90,9 +102,15 @@ const es: Strings = {
   limits: 'Límites de la suscripción',
   noLimits: 'sin datos: no es una suscripción o aún no hay respuesta',
   sources: 'qué consume los límites',
-  sourcesNote: 'esta sesión; las proporciones son una estimación a precios de la API',
+  sourcesNote: 'esta sesión, a precios de la API: la estimación de Claude Code',
+  unknownPrice: '≈ un modelo sin precio conocido se cuenta a las tarifas de otro: cifra aproximada',
+  agents: 'agentes',
+  agentsLive: n => `${n} en curso`,
+  agentsDone: n => `${n} terminados`,
+  noAgents: 'aún no hay agentes en esta sesión',
+  agentsNote: 'pulsa un agente para ver sus tokens y su informe; proporción de la sesión a precios de la API',
+  badZone: z => `pulse: zona horaria desconocida «${z}», se usa la del equipo`,
   main: 'conversación principal',
-  subagent: 'subagente',
   session: 'Sesión',
   since: t => `desde las ${t}`,
   atApiPrices: usd => `$${usd} a precios de la API`,
@@ -125,9 +143,15 @@ const fr: Strings = {
   limits: 'Limites de l’abonnement',
   noLimits: 'pas de données : pas d’abonnement ou pas encore de réponse',
   sources: 'ce qui consomme les limites',
-  sourcesNote: 'cette session ; parts estimées aux prix de l’API',
+  sourcesNote: 'cette session, aux prix de l’API : l’estimation de Claude Code',
+  unknownPrice: '≈ un modèle sans prix connu est compté au tarif d’un autre : chiffre approximatif',
+  agents: 'agents',
+  agentsLive: n => `${n} en cours`,
+  agentsDone: n => `${n} terminés`,
+  noAgents: 'pas encore d’agent dans cette session',
+  agentsNote: 'cliquez sur un agent pour ses jetons et son rapport ; part de la session aux prix de l’API',
+  badZone: z => `pulse : fuseau horaire inconnu « ${z} », celui de la machine est utilisé`,
   main: 'conversation principale',
-  subagent: 'sous-agent',
   session: 'Session',
   since: t => `depuis ${t}`,
   atApiPrices: usd => `${usd} $ aux prix de l’API`,
@@ -160,9 +184,15 @@ const ru: Strings = {
   limits: 'Лимиты подписки',
   noLimits: 'нет данных: не подписка или ещё не было ответа',
   sources: 'что расходует лимиты',
-  sourcesNote: 'эта сессия; доли — оценка по ценам API',
+  sourcesNote: 'эта сессия, по ценам API: оценка самого Claude Code',
+  unknownPrice: '≈ цена некоторых моделей неизвестна, они посчитаны по ценам другой: оценка приблизительная',
+  agents: 'агенты',
+  agentsLive: n => `${n} работают`,
+  agentsDone: n => `${n} готово`,
+  noAgents: 'в этой сессии агентов ещё не было',
+  agentsNote: 'нажмите на агента — токены и итог; доля от сессии по ценам API',
+  badZone: z => `pulse: неизвестный часовой пояс «${z}», берётся системный`,
   main: 'основной диалог',
-  subagent: 'субагент',
   session: 'Сессия',
   since: t => `с ${t}`,
   atApiPrices: usd => `$${usd} по ценам API`,
