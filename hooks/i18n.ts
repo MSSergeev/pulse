@@ -15,6 +15,8 @@ export type Strings = {
   context: string
   notMeasured: string
   of: (used: string, window: string) => string
+  // Under the context row when auto-compaction measures against a smaller window than the model's.
+  compactNote: (model: string, at?: string) => string
   breakdown: string
   estimateAt: (time: string) => string
   limits: string
@@ -56,6 +58,7 @@ const en: Strings = {
   context: 'Context',
   notMeasured: 'not measured yet',
   of: (a, b) => `${a} of ${b}`,
+  compactNote: (m, at) => `auto-compact window · model ${m}${at === undefined ? '' : ` · compacts at ${at}`}`,
   breakdown: 'breakdown',
   estimateAt: t => `estimate at ${t}, no API requests`,
   limits: 'Subscription limits',
@@ -97,6 +100,7 @@ const es: Strings = {
   context: 'Contexto',
   notMeasured: 'aún sin medir',
   of: (a, b) => `${a} de ${b}`,
+  compactNote: (m, at) => `ventana de autocompactación · modelo ${m}${at === undefined ? '' : ` · compacta en ${at}`}`,
   breakdown: 'desglose',
   estimateAt: t => `estimación a las ${t}, sin peticiones a la API`,
   limits: 'Límites de la suscripción',
@@ -138,6 +142,7 @@ const fr: Strings = {
   context: 'Contexte',
   notMeasured: 'pas encore mesuré',
   of: (a, b) => `${a} sur ${b}`,
+  compactNote: (m, at) => `fenêtre d’auto-compaction · modèle ${m}${at === undefined ? '' : ` · compacte à ${at}`}`,
   breakdown: 'détail',
   estimateAt: t => `estimation à ${t}, sans requête à l’API`,
   limits: 'Limites de l’abonnement',
@@ -179,6 +184,7 @@ const ru: Strings = {
   context: 'Контекст',
   notMeasured: 'ещё не измерен',
   of: (a, b) => `${a} из ${b}`,
+  compactNote: (m, at) => `окно автокомпакта · модель ${m}${at === undefined ? '' : ` · сжатие при ${at}`}`,
   breakdown: 'разбивка',
   estimateAt: t => `оценка на ${t}, без запросов к API`,
   limits: 'Лимиты подписки',

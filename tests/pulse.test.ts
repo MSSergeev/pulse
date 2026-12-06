@@ -74,7 +74,11 @@ const AGENTS = [
 ]
 
 // `settings` false: the test answers settings.read and env.get itself.
-function world(on: On, settings = true, priced: { agents?: typeof AGENTS; cost?: { usd: number; hasUnknownPrice?: true } } = {}) {
+function world(
+  on: On,
+  settings = true,
+  priced: { agents?: typeof AGENTS; cost?: { usd: number; hasUnknownPrice?: true }; breakdown?: typeof BREAKDOWN } = {},
+) {
   mock.clock(on, { now: NOW })
   mock.store(on)
   on('process.run', ($, e) => {
@@ -102,7 +106,7 @@ function world(on: On, settings = true, priced: { agents?: typeof AGENTS; cost?:
   on('session.usage', ($, e) => ({
     value: {
       startedAt: NOW,
-      context: e?.breakdown === undefined ? CONTEXT : { ...CONTEXT, breakdown: BREAKDOWN },
+      context: e?.breakdown === undefined ? CONTEXT : { ...CONTEXT, breakdown: priced.breakdown ?? BREAKDOWN },
       rateLimits: LIMITS,
       cost: priced.cost ?? { usd: 1.5 },
     },
@@ -233,6 +237,65 @@ for (const [language, expected] of Object.entries(CHIPS)) {
     expect(await chip($)).toBe(expected)
   })
 }
+
+// Auto-compaction at 400k on a 1M model: 169k is 42% of the way to compaction, not 17%.
+const COMPACT_400K = {
+  ...BREAKDOWN,
+  maxTokens: 400_000,
+  rawMaxTokens: 400_000,
+  autocompactSource: 'settings' as const,
+  isAutoCompactEnabled: true,
+  autoCompactThreshold: 387_000,
+}
+
+test('the ring, the pane and the reply chip measure against the auto-compact window', RU, async ($, on) => {
+  world(on, true, { breakdown: COMPACT_400K })
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('ui.panes', () => ({ value: [] }))
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+
+  const footer = await $.ui.mount({ plugin: 'pulse', surface: 'terminal', component: 'SessionMode', props: { modes: [] } })
+  expect((await footer.find({ key: 'usage' }))?.text).toBe('◑ 42%')
+
+  const pane = await $.ui.mount({ plugin: 'pulse', surface: 'terminal', component: 'Pane', requestId: 'usage', props: PANE_PROPS })
+  expect(await pane.find({ text: '169k из 400k' })).toBeDefined()
+  expect(await pane.find({ text: 'окно автокомпакта · модель 1M · сжатие при 387k' })).toBeDefined()
+
+  await $.session.append({
+    door: 'response',
+    uuid: ROW,
+    origin: { kind: 'model', model: 'm' },
+    message: { type: 'assistant', role: 'assistant', content: [{ type: 'text', text: ROW }] },
+  })
+  await $.turn.complete({ answer: ROW, durationMs: 72_000, isAborted: false, turnId: 't1', reason: 'answer' })
+  const props = { text: 'ответ', isFirstOfReply: true }
+  const reply = await $.ui.mount({ plugin: 'pulse', surface: 'terminal', component: 'AssistantMessage', props, requestId: ROW })
+  await reply.press({ key: 'time' })
+  expect((await reply.find({ key: 'time' }))?.text).toMatch(/контекст 42%$/)
+})
+
+test('without a smaller auto-compact window the ring keeps the model window', RU, async ($, on) => {
+  world(on)
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  const footer = await $.ui.mount({ plugin: 'pulse', surface: 'terminal', component: 'SessionMode', props: { modes: [] } })
+  expect((await footer.find({ key: 'usage' }))?.text).toBe('◔ 17%')
+  const pane = await $.ui.mount({ plugin: 'pulse', surface: 'terminal', component: 'Pane', requestId: 'usage', props: PANE_PROPS })
+  expect(await pane.find({ text: /окно автокомпакта/ })).toBeUndefined()
+})
+
+test('a smaller window that appears later reaches the ring with the next context change', RU, async ($, on) => {
+  const priced: { breakdown?: typeof BREAKDOWN } = {}
+  world(on, true, priced)
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  const footer = await $.ui.mount({ plugin: 'pulse', surface: 'terminal', component: 'SessionMode', props: { modes: [] } })
+  expect((await footer.find({ key: 'usage' }))?.text).toBe('◔ 17%')
+
+  priced.breakdown = COMPACT_400K
+  await $.session.measure({ changed: ['context'] })
+  expect((await footer.find({ key: 'usage' }))?.text).toBe('◑ 42%')
+  const pane = await $.ui.mount({ plugin: 'pulse', surface: 'terminal', component: 'Pane', requestId: 'usage', props: PANE_PROPS })
+  expect(await pane.find({ text: 'окно автокомпакта · модель 1M · сжатие при 387k' })).toBeDefined()
+})
 
 test('auto takes Claude Code’s language setting first', async ($, on) => {
   world(on, false)
