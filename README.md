@@ -7,7 +7,7 @@ A mod for Claude Code in the terminal that shows when each reply came and how mu
 ![pulse: time under every reply, the context ring and the Usage pane](assets/screenshot.png)
 
 - **Time under every reply.** A `◷ 14:32` chip under the last text of each reply. Click it for the seconds, the date, how long the reply took and how full the context was at that moment.
-- **Context ring in the status line.** `○ ◔ ◑ ◕ ●` with a percentage, on the right of the bottom line. Click it to open the **Usage** pane:
+- **Context ring in the status line.** `○ ◔ ◑ ◕ ●` with a percentage, on the right of the bottom line. The percentage is of the window the session works in: the auto-compact window when a smaller one is set (`CLAUDE_CODE_AUTO_COMPACT_WINDOW` or settings), otherwise the model's. Click it to open the **Usage** pane:
   - context, with a breakdown by category;
   - subscription limits (5 hours, week) with the time left until each resets;
   - agents: each subagent of the session with its task, type, model, effort, how long it ran and its share of the session; click one for its tokens and report. Finished agents stay in the list;

@@ -7,7 +7,7 @@ Un mod pour Claude Code dans le terminal : il indique quand chaque réponse est 
 ![pulse : l’heure sous chaque réponse, l’anneau de contexte et le panneau de consommation](assets/screenshot.png)
 
 - **L’heure sous chaque réponse.** Un bouton `◷ 14:32` sous le dernier texte de chaque réponse. Un clic affiche les secondes, la date, la durée de la réponse et le remplissage du contexte à ce moment-là.
-- **Anneau de contexte dans la barre d’état.** `○ ◔ ◑ ◕ ●` avec un pourcentage, à droite de la ligne du bas. Un clic ouvre le panneau **Consommation** :
+- **Anneau de contexte dans la barre d’état.** `○ ◔ ◑ ◕ ●` avec un pourcentage, à droite de la ligne du bas. Le pourcentage porte sur la fenêtre où travaille la session : celle de l’auto-compaction si une plus petite est définie (`CLAUDE_CODE_AUTO_COMPACT_WINDOW` ou les réglages), sinon celle du modèle. Un clic ouvre le panneau **Consommation** :
   - le contexte, détaillé par catégorie ;
   - les limites de l’abonnement (5 heures, semaine) avec le temps restant avant chaque réinitialisation ;
   - les agents : chaque sous-agent de la session avec sa tâche, son type, son modèle, son effort, sa durée et sa part de la session ; un clic affiche ses jetons et son rapport. Les agents terminés restent dans la liste ;
