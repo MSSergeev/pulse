@@ -1,7 +1,7 @@
 import { atom, memberOf, read, update } from 'claude-code'
-import type { AgentInfo, EngineInterface, Register, SessionRateLimit } from 'claude-code'
+import type { AgentInfo, EngineInterface, Register, SessionContextUsage, SessionRateLimit } from 'claude-code'
 
-import type { AgentSnap, Answer, Breakdown, GitInfo } from '../types'
+import type { AgentSnap, Answer, Breakdown, Compact, GitInfo } from '../types'
 import { LANGS, STRINGS, langOf } from './i18n'
 import type { Lang, Strings } from './i18n'
 
@@ -12,6 +12,9 @@ const usage = atom({ plugin: 'pulse', key: 'usage' } as const, null)
 // Shape label: a value of an older form (with `by`) is dropped when the mod reloads.
 const tokens = atom({ plugin: 'pulse', key: 'tokens' } as const, null, { shape: 'totals' })
 const breakdown = atom({ plugin: 'pulse', key: 'breakdown' } as const, null)
+// The auto-compact window: the ring and the pane measure the context against it, since that is
+// where the session compacts, not the model's own window (1M on some models, compaction at less).
+const compact = atom({ plugin: 'pulse', key: 'compact' } as const, null)
 const isTokensShown = atom({ plugin: 'pulse', key: 'isTokensShown' } as const, false)
 const isContextShown = atom({ plugin: 'pulse', key: 'isContextShown' } as const, false)
 // The main loop's last text block in a turn is the reply. Kept in state, not in a module
@@ -55,6 +58,7 @@ export const register: Register = (on, options) => {
 
     const fresh = await $.session.usage()
     await update($, usage, () => fresh)
+    await refreshBreakdown($)
     $.ui.status(undefined)
 
     const kept = (await $.store.get('agents')) as { session: string; list: Record<string, AgentSnap> } | undefined
@@ -126,7 +130,8 @@ export const register: Register = (on, options) => {
   on('session.measure', async ($, e, next) => {
     const fresh = await $.session.usage()
     await update($, usage, () => fresh)
-    if (await read($, isContextShown)) await refreshBreakdown($)
+    // The breakdown carries the auto-compact window, so it follows every move of the context.
+    if (e.changed.includes('context') || (await read($, isContextShown))) await refreshBreakdown($)
     if (await read($, isTokensShown)) await refreshTokens($)
     if (options.statusLine !== false) await refreshGit($, false)
 
@@ -151,7 +156,7 @@ export const register: Register = (on, options) => {
       const answer: Answer = {
         at: await $.clock.now(),
         durationMs: e.durationMs,
-        contextPercent: context.percent,
+        contextPercent: fillOf(context, await read($, compact)).percent,
       }
       const all = await update($, answers, list => newest({ ...list, [rowKey(id)]: answer }))
       await $.store.set('answers', all)
@@ -192,7 +197,8 @@ export const register: Register = (on, options) => {
   on('ui.render', { component: 'SessionMode' }, async ($, e, next) => {
     if (e.surface !== 'terminal') return next(e)
 
-    const percent = (await read($, usage))?.context.percent
+    const now = await read($, usage)
+    const percent = now === null ? undefined : fillOf(now.context, await read($, compact)).percent
     const { Box, Button, Text } = $.ui.resolve(e)
 
     return (
@@ -265,7 +271,8 @@ export const register: Register = (on, options) => {
 
     if (now === null) return <Text dimColor>{t.noData}</Text>
 
-    const context = now.context
+    const shrunk = await read($, compact)
+    const context = fillOf(now.context, shrunk)
     const percent = context.percent ?? 0
     const label = context.percent === undefined ? '—' : `${percent}%`
     const isSources = await read($, isSourcesShown)
@@ -285,6 +292,11 @@ export const register: Register = (on, options) => {
           context.tokens === undefined ? t.notMeasured : t.of(fmt(context.tokens), fmt(context.window)),
           label,
           tone(percent),
+        )}
+        {context.window < now.context.window && (
+          <Text dimColor>
+            {t.compactNote(fmt(now.context.window), shrunk?.threshold === undefined ? undefined : fmt(shrunk.threshold))}
+          </Text>
         )}
         {bar(
           isContext && parts !== null
@@ -681,6 +693,22 @@ async function refreshBreakdown($: EngineInterface) {
     categories: found.categories.map(({ name, tokens, color, kind }) => ({ name, tokens, color, kind })),
   }
   await update($, breakdown, () => parts)
+  const window: Compact = {
+    window: found.rawMaxTokens,
+    source: found.autocompactSource,
+    ...(found.isAutoCompactEnabled && found.autoCompactThreshold !== undefined
+      ? { threshold: found.autoCompactThreshold }
+      : {}),
+  }
+  await update($, compact, () => window)
+}
+
+// The context against the auto-compact window when it is smaller than the model's: `tokens`
+// and `percent` come from the last API response, the window from the latest breakdown.
+function fillOf(context: SessionContextUsage, shrunk: Compact | null) {
+  if (shrunk === null || shrunk.window <= 0 || shrunk.window >= context.window) return context
+  const percent = context.tokens === undefined ? undefined : Math.round((context.tokens / shrunk.window) * 100)
+  return { ...context, window: shrunk.window, percent }
 }
 
 // A transcript can exceed 4 MB, the limit of $.fs.read, so a script does the counting.
