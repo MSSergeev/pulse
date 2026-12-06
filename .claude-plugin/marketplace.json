@@ -1,5 +1,6 @@
 {
   "name": "pulse",
   "owner": { "name": "Mike Sergeev" },
+  "description": "Claude Code mod: time of every reply, context and subscription limits in the status line (en, es, fr, ru)",
   "plugins": [{ "name": "pulse", "source": "./" }]
 }

@@ -2,6 +2,7 @@
   "name": "pulse",
   "version": "0.3.0",
   "description": "Time of every reply (a chip under it) and a status-line ring with context and subscription limits",
+  "author": { "name": "Mike Sergeev", "url": "https://github.com/MSSergeev" },
   "license": "MIT",
   "types": "./types/index.d.ts",
   "userConfig": {
