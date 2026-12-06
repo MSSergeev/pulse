@@ -259,7 +259,7 @@ test('the ring, the pane and the reply chip measure against the auto-compact win
 
   const pane = await $.ui.mount({ plugin: 'pulse', surface: 'terminal', component: 'Pane', requestId: 'usage', props: PANE_PROPS })
   expect(await pane.find({ text: '169k из 400k' })).toBeDefined()
-  expect(await pane.find({ text: 'окно автокомпакта · модель 1M · сжатие на 387k' })).toBeDefined()
+  expect(await pane.find({ text: 'окно автокомпакта · модель 1M · сжатие при 387k' })).toBeDefined()
 
   await $.session.append({
     door: 'response',
@@ -281,6 +281,20 @@ test('without a smaller auto-compact window the ring keeps the model window', RU
   expect((await footer.find({ key: 'usage' }))?.text).toBe('◔ 17%')
   const pane = await $.ui.mount({ plugin: 'pulse', surface: 'terminal', component: 'Pane', requestId: 'usage', props: PANE_PROPS })
   expect(await pane.find({ text: /окно автокомпакта/ })).toBeUndefined()
+})
+
+test('a smaller window that appears later reaches the ring with the next context change', RU, async ($, on) => {
+  const priced: { breakdown?: typeof BREAKDOWN } = {}
+  world(on, true, priced)
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  const footer = await $.ui.mount({ plugin: 'pulse', surface: 'terminal', component: 'SessionMode', props: { modes: [] } })
+  expect((await footer.find({ key: 'usage' }))?.text).toBe('◔ 17%')
+
+  priced.breakdown = COMPACT_400K
+  await $.session.measure({ changed: ['context'] })
+  expect((await footer.find({ key: 'usage' }))?.text).toBe('◑ 42%')
+  const pane = await $.ui.mount({ plugin: 'pulse', surface: 'terminal', component: 'Pane', requestId: 'usage', props: PANE_PROPS })
+  expect(await pane.find({ text: 'окно автокомпакта · модель 1M · сжатие при 387k' })).toBeDefined()
 })
 
 test('auto takes Claude Code’s language setting first', async ($, on) => {

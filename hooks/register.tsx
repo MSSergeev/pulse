@@ -695,7 +695,6 @@ async function refreshBreakdown($: EngineInterface) {
   await update($, breakdown, () => parts)
   const window: Compact = {
     window: found.rawMaxTokens,
-    source: found.autocompactSource,
     ...(found.isAutoCompactEnabled && found.autoCompactThreshold !== undefined
       ? { threshold: found.autoCompactThreshold }
       : {}),
@@ -707,7 +706,8 @@ async function refreshBreakdown($: EngineInterface) {
 // and `percent` come from the last API response, the window from the latest breakdown.
 function fillOf(context: SessionContextUsage, shrunk: Compact | null) {
   if (shrunk === null || shrunk.window <= 0 || shrunk.window >= context.window) return context
-  const percent = context.tokens === undefined ? undefined : Math.round((context.tokens / shrunk.window) * 100)
+  // 0 to 100, as the status line's own percent.
+  const percent = context.tokens === undefined ? undefined : Math.min(100, Math.round((context.tokens / shrunk.window) * 100))
   return { ...context, window: shrunk.window, percent }
 }
 

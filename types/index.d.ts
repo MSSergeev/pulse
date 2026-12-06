@@ -42,7 +42,7 @@ export type GitInfo = {
 export type Breakdown = { at: number; total: number; max: number; categories: Category[] }
 // The window auto-compaction measures against (the breakdown's `rawMaxTokens`), which can be
 // smaller than the model's, and the token count at which it compacts; absent when it is off.
-export type Compact = { window: number; threshold?: number; source: string }
+export type Compact = { window: number; threshold?: number }
 
 declare module 'claude-code' {
   interface PluginState {

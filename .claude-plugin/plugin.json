@@ -1,6 +1,6 @@
 {
   "name": "pulse",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Time of every reply (a chip under it) and a status-line ring with context and subscription limits",
   "license": "MIT",
   "types": "./types/index.d.ts",

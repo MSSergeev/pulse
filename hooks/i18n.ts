@@ -184,7 +184,7 @@ const ru: Strings = {
   context: 'Контекст',
   notMeasured: 'ещё не измерен',
   of: (a, b) => `${a} из ${b}`,
-  compactNote: (m, at) => `окно автокомпакта · модель ${m}${at === undefined ? '' : ` · сжатие на ${at}`}`,
+  compactNote: (m, at) => `окно автокомпакта · модель ${m}${at === undefined ? '' : ` · сжатие при ${at}`}`,
   breakdown: 'разбивка',
   estimateAt: t => `оценка на ${t}, без запросов к API`,
   limits: 'Лимиты подписки',
